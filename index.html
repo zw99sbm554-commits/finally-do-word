@@ -45,13 +45,12 @@
             border: 2px solid #2A687A; 
             box-shadow: 0 0 50px rgba(42, 104, 122, 0.4);
             
-            /* Opção: Efeito de revelação suave (fade-in) controlado por scroll */
+            /* Efeito de revelação suave (fade-in) */
             opacity: 0;
             transform: translateY(30px);
             transition: opacity 0.8s cubic-bezier(0.25, 1, 0.5, 1), transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
         }
 
-        /* Classe que ativa a revelação suave ao rolar */
         .conteudo.revelado {
             opacity: 1;
             transform: translateY(0);
@@ -59,7 +58,7 @@
 
         h1 {
             font-family: 'Syne', sans-serif;
-            font-size: 2.8rem; /* Opção: Títulos maiores e mais imponentes */
+            font-size: 2.8rem; /* Títulos maiores e imponentes */
             margin-bottom: 25px;
             text-transform: uppercase;
             letter-spacing: 1px;
@@ -119,6 +118,7 @@
             padding: 40px 20px;
         }
 
+        /* Botão final idêntico ao H2 da Intro */
         .aurax-btn {
             font-family: 'Syne', sans-serif;
             font-size: 2.2rem; 
@@ -171,22 +171,12 @@
                 font-size: 2rem;
             }
         }
-
-        #youtube-player-container {
-            position: absolute;
-            width: 1px;
-            height: 1px;
-            opacity: 0;
-            overflow: hidden;
-        }
     </style>
 </head>
 <body>
 
-    <!-- Reprodutor Invisível do YouTube -->
-    <div id="youtube-player-container">
-        <div id="api-player"></div>
-    </div>
+    <!-- Elemento de áudio nativo embutido direto de servidor de streaming aberto para evitar erros locais -->
+    <audio id="audio-trabalho" src="https://soundhelix.com"></audio>
 
     <!-- Tela de Entrada Inicial -->
     <div id="intro" onclick="startPresentation()">
@@ -236,44 +226,25 @@
     </div>
 
     <script>
-        var player;
-        var tag = document.createElement('script');
-        tag.src = "https://youtube.com";
-        var firstScriptTag = document.getElementsByTagName('script')[0];
-        firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
-
-        function onYouTubeIframeAPIReady() {
-            player = new YT.Player('api-player', {
-                height: '1',
-                width: '1',
-                videoId: 'aSGeQA5eRqw',
-                playerVars: {
-                    'autoplay': 0,
-                    'controls': 0,
-                    'disablekb': 1,
-                    'fs': 0,
-                    'rel': 0
-                }
-            });
-        }
-
         function startPresentation() {
             document.getElementById('intro').style.display = 'none';
-            revelarNoScroll(); // Executa para revelar o primeiro bloco de cara
+            revelarNoScroll(); // Mostra o primeiro bloco imediatamente
         }
 
         function farmarAuraxAcao() {
-            if (player && typeof player.playVideo === 'function') {
-                player.playVideo();
-                document.getElementById('btn-aurax').style.display = 'none';
-                document.getElementById('trabalho-texto').style.display = 'block';
-                
-                setTimeout(function() {
-                    player.pauseVideo();
-                }, 80000);
-            } else {
-                alert("O áudio está terminando de carregar, clique novamente em 2 segundos!");
-            }
+            var musica = document.getElementById('audio-trabalho');
+            
+            // Inicia a música sem risco de travar por diretrizes do YouTube
+            musica.play();
+            
+            // Esconde o botão e revela o texto em onda acelerado (2s)
+            document.getElementById('btn-aurax').style.display = 'none';
+            document.getElementById('trabalho-texto').style.display = 'block';
+            
+            // Pausa a música após exatamente 1 minuto e 20 segundos (80000ms)
+            setTimeout(function() {
+                musica.pause();
+            }, 80000);
         }
 
         // Lógica do efeito de revelação suave (fade-in) das seções
@@ -290,7 +261,6 @@
             }
         }
 
-        // Ativa a verificação sempre que a página for rolada
         window.addEventListener('scroll', revelarNoScroll);
     </script>
 </body>
